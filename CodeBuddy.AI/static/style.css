@@ -1,0 +1,35 @@
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.history-item {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.2s;
+  overflow: hidden;
+}
+
+.history-item:hover {
+  background: linear-gradient(135deg, #ff6b00, #ff914d);
+  color: black;
+  transform: translateX(4px);
+}
+
+.history-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-time {
+  font-size: 11px;
+  opacity: 0.6;
+  margin-top: 4px;
+}

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CodeBudyy AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<style>
+:root{--o:#ff6b00;--g:linear-gradient(135deg,#ff6b00,#ff914d);--bg:#0d0d0d;--card:#141414;--glass:rgba(255,255,255,.05);--b:rgba(255,255,255,.08);--t:#f5f5f5}
+.light{--bg:#f4f4f4;--card:#fff;--t:#111;--glass:rgba(0,0,0,.04);--b:rgba(0,0,0,.08)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+body{background:radial-gradient(circle at 20% 20%,rgba(255,107,0,.12),transparent 40%),radial-gradient(circle at 80% 80%,rgba(255,145,77,.08),transparent 40%),var(--bg);color:var(--t);height:100vh;display:flex;overflow:hidden}
+
+.sidebar{width:280px;background:var(--card);border-right:1px solid var(--b);padding:18px;display:flex;flex-direction:column;gap:12px}
+.logo{font-weight:700;font-size:18px;color:var(--o)}
+.account{padding:12px;border:1px solid var(--b);border-radius:12px;background:var(--glass)}
+.account .name{font-weight:700;color:var(--o)}
+.account .email{font-size:13px;opacity:.8;margin-top:4px}
+
+.btn{background:var(--g);border:none;padding:10px;border-radius:12px;cursor:pointer;font-weight:600;color:black}
+.search{padding:10px;border-radius:12px;border:1px solid var(--b);background:var(--glass);color:var(--t);outline:none}
+
+/* ✅ Chat list with LEFT Scrollbar (Fixed fitting) */
+.chat-list{
+  flex:1;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+
+  direction: rtl;        /* scrollbar left */
+  padding-left:6px;
+  padding-right:0px;
+}
+
+/* ✅ Keep chat item normal and fully fitted */
+.chat-item{
+  direction:ltr;          /* text normal */
+  width:100%;
+  box-sizing:border-box;
+
+  padding:10px 12px;
+  border-radius:12px;
+  cursor:pointer;
+  background:var(--glass);
+  border:1px solid var(--b);
+  font-size:14px;
+  transition:.2s;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.chat-item:hover{transform:scale(1.02)}
+.chat-item.active{background:var(--g);color:black;font-weight:600}
+
+/* ✅ Fix actions alignment */
+.actions{
+  display:flex;
+  gap:6px;
+  direction:ltr;
+}
+
+.actions button{
+  border:none;
+  cursor:pointer;
+  padding:4px 8px;
+  border-radius:8px;
+  font-size:12px;
+  background:rgba(0,0,0,.3);
+  color:white;
+}
+
+.bottom{display:flex;flex-direction:column;gap:10px}
+.mode{padding:10px;border:none;background:var(--g);cursor:pointer;border-radius:10px;font-weight:600;color:black}
+.logout{padding:10px;border:1px solid var(--b);background:transparent;cursor:pointer;border-radius:10px;color:var(--t)}
+
+.main{flex:1;display:flex;flex-direction:column}
+.chat{flex:1;overflow-y:auto;padding:30px;max-width:950px;margin:auto;width:100%;display:flex;flex-direction:column;gap:16px}
+.msg{background:var(--glass);border:1px solid var(--b);padding:14px 16px;border-radius:14px;max-width:85%;line-height:1.5;font-size:15px;word-wrap:break-word}
+.user{align-self:flex-end;background:var(--g);color:black;font-weight:500}
+
+pre{margin-top:12px;border-radius:12px;overflow:auto;position:relative}
+pre code{padding:14px!important;border-radius:12px;display:block}
+.copy{position:absolute;top:8px;right:8px;background:var(--g);border:none;padding:6px 10px;font-size:12px;border-radius:8px;cursor:pointer;font-weight:600}
+
+.input-area{padding:14px;border-top:1px solid var(--b);width:100%}
+.wrap{max-width:950px;margin:auto;display:flex;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:16px}
+textarea{flex:1;background:transparent;border:none;outline:none;color:var(--t);resize:none;font-size:15px;line-height:1.4}
+.send{background:var(--g);border:none;padding:10px 18px;border-radius:12px;cursor:pointer;font-weight:700;color:black}
+
+.typing{display:flex;gap:6px;align-items:center;opacity:.8}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--o);animation:b 1s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <div class="logo">⚡ CodeBudyy</div>
+
+  <div class="account">
+    <div class="name" id="accName">Loading...</div>
+    <div class="email" id="accEmail">Loading...</div>
+  </div>
+
+  <button class="btn" onclick="newChat()">+ New Chat</button>
+  <input class="search" id="search" placeholder="Search history..." oninput="loadChats()">
+
+  <div class="chat-list" id="chatList">
+    <div style="opacity:.7;font-size:14px;direction:ltr;">Loading chats...</div>
+  </div>
+
+  <div class="bottom">
+    <button class="mode" onclick="document.body.classList.toggle('light')">🌙 Mode</button>
+    <button class="logout" onclick="location.href='/logout'">Logout</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="chat" id="chatBox">
+    <div class="msg">Welcome 👋 Create a new chat and ask anything.</div>
+  </div>
+
+  <div class="input-area">
+    <div class="wrap">
+      <textarea id="input" rows="1" placeholder="Ask CodeBudyy..."></textarea>
+      <button class="send" onclick="send()">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+hljs.highlightAll();
+let chatId=null, gen=false;
+const input=document.getElementById("input"),
+      box=document.getElementById("chatBox"),
+      list=document.getElementById("chatList");
+
+input.addEventListener("input",()=>{
+  input.style.height="auto";
+  input.style.height=input.scrollHeight+"px";
+});
+
+input.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    send();
+  }
+});
+
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function fmt(t){
+  if(!t) return "";
+  return t.split("```").map((p,i)=>
+    i%2
+    ? `<pre><button class="copy">Copy</button><code>${esc(p.trim())}</code></pre>`
+    : esc(p).replace(/\n/g,"<br>")
+  ).join("");
+}
+
+function msg(t,u){
+  let d=document.createElement("div");
+  d.className="msg "+(u?"user":"");
+  d.innerHTML=fmt(t);
+  box.appendChild(d);
+
+  document.querySelectorAll("pre code").forEach(el=>hljs.highlightElement(el));
+  box.scrollTo({top:box.scrollHeight,behavior:"smooth"});
+  return d;
+}
+
+function typing(){
+  let d=document.createElement("div");
+  d.className="msg";
+  d.innerHTML=`<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  box.appendChild(d);
+  box.scrollTo({top:box.scrollHeight,behavior:"smooth"});
+  return d;
+}
+
+document.addEventListener("click",e=>{
+  if(e.target.classList.contains("copy")){
+    navigator.clipboard.writeText(e.target.nextElementSibling.innerText);
+    e.target.innerText="Copied!";
+    setTimeout(()=>e.target.innerText="Copy",1000);
+  }
+});
+
+async function loadAccount(){
+  try{
+    let r=await fetch("/account"), d=await r.json();
+    accName.innerText=d.name||"User";
+    accEmail.innerText=d.email||"";
+  }catch{
+    accName.innerText="Unknown";
+    accEmail.innerText="";
+  }
+}
+
+async function loadChats(){
+  let q=document.getElementById("search").value.trim();
+  list.innerHTML=`<div style="opacity:.7;font-size:14px;direction:ltr;">Loading chats...</div>`;
+
+  try{
+    let r=await fetch("/chats?search="+encodeURIComponent(q));
+    let chats=await r.json();
+
+    if(!chats.length){
+      list.innerHTML=`<div style="opacity:.7;font-size:14px;direction:ltr;">No history found</div>`;
+      return;
+    }
+
+    list.innerHTML="";
+    chats.forEach(c=>{
+      let d=document.createElement("div");
+      d.className="chat-item"+(c.id===chatId?" active":"");
+
+      d.innerHTML=`
+        <span style="flex:1">${c.title||"Untitled Chat"}</span>
+        <div class="actions">
+          <button onclick="event.stopPropagation();rename(${c.id})">✏</button>
+          <button onclick="event.stopPropagation();del(${c.id})">🗑</button>
+          <button onclick="event.stopPropagation();window.open('/export_pdf/${c.id}','_blank')">📄</button>
+        </div>
+      `;
+
+      d.onclick=()=>openChat(c.id);
+      list.appendChild(d);
+    });
+
+    /* ✅ Auto scroll to last chat */
+    list.scrollTop = list.scrollHeight;
+
+  }catch{
+    list.innerHTML=`<div style="color:red;direction:ltr;">⚠ Error loading history</div>`;
+  }
+}
+
+async function newChat(){
+  try{
+    let r=await fetch("/new_chat",{method:"POST"});
+    let d=await r.json();
+
+    chatId=d.chat_id;
+    box.innerHTML=`<div class="msg">New chat started 🚀</div>`;
+    loadChats();
+
+  }catch{
+    alert("Error creating new chat");
+  }
+}
+
+async function openChat(id){
+  chatId=id;
+  loadChats();
+  box.innerHTML="";
+
+  try{
+    let r=await fetch("/chat/"+id);
+    let m=await r.json();
+
+    if(!m.length){
+      box.innerHTML=`<div class="msg">New chat opened 🚀</div>`;
+      return;
+    }
+
+    m.forEach(x=>msg(x.content,x.role==="user"));
+
+  }catch{
+    box.innerHTML=`<div class="msg">⚠ Error loading chat</div>`;
+  }
+}
+
+async function rename(id){
+  let t=prompt("Enter new chat name:");
+  if(!t) return;
+
+  await fetch("/rename_chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({chat_id:id,title:t})
+  });
+
+  loadChats();
+}
+
+async function del(id){
+  if(!confirm("Delete this chat?")) return;
+
+  await fetch("/delete_chat/"+id,{method:"DELETE"});
+
+  if(chatId===id){
+    chatId=null;
+    box.innerHTML=`<div class="msg">Chat deleted.</div>`;
+  }
+
+  loadChats();
+}
+
+async function send(){
+  let text=input.value.trim();
+  if(!text||gen) return;
+
+  if(!chatId) await newChat();
+
+  msg(text,true);
+  input.value="";
+  input.style.height="auto";
+  gen=true;
+
+  let t=typing();
+
+  try{
+    let r=await fetch("/generate_stream",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt:text,chat_id:chatId})
+    });
+
+    t.remove();
+    let ai=msg("",false);
+
+    let reader=r.body.getReader();
+    let dec=new TextDecoder("utf-8");
+    let full="";
+
+    while(true){
+      let {value,done}=await reader.read();
+      if(done) break;
+
+      full+=dec.decode(value);
+      ai.innerHTML=fmt(full);
+
+      document.querySelectorAll("pre code").forEach(el=>hljs.highlightElement(el));
+      box.scrollTo({top:box.scrollHeight,behavior:"smooth"});
+    }
+
+    gen=false;
+    loadChats();
+
+  }catch{
+    t.remove();
+    msg("⚠ Server error / Ollama not running",false);
+    gen=false;
+  }
+}
+
+loadAccount();
+loadChats();
+</script>
+
+</body>
+</html>

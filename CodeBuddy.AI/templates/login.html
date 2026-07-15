@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>3D Flip Auth — Black & Orange</title>
+
+  <style>
+    /* ===== Reset ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    html, body {
+      height: 100%;
+      background: #0b0b0b;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== Page center ===== */
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    /* ===== Outer card with perspective ===== */
+    .scene {
+      width: 880px;
+      max-width: 96%;
+      height: 520px;
+      perspective: 1400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== Inner flipping card ===== */
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(.2,.9,.2,1);
+      border-radius: 16px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 40px rgba(255,102,0,0.06) inset;
+      overflow: visible;
+    }
+
+    /* flipped state */
+    .card.is-flipped { transform: rotateY(180deg); }
+
+    /* ===== Faces (front/back) ===== */
+    .face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* subtle background for both faces */
+    .face .panel {
+      width: 100%;
+      display: flex;
+      padding: 56px 48px;
+      gap: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Left content column (forms) */
+    .panel .content {
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* Right side decorative/cta column */
+    .panel .side {
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    /* FRONT (Login) specific */
+    .face.front {
+      background: linear-gradient(180deg,#111,#151515 60%);
+      z-index: 2;
+      transform: rotateY(0deg);
+    }
+
+    /* BACK (Sign up) specific */
+    .face.back {
+      background: linear-gradient(180deg,#0f0f0f,#191919 60%);
+      transform: rotateY(180deg);
+    }
+
+    /* ===== Branding ===== */
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom: 6px;
+    }
+
+    .logo {
+      width:50px;
+      height:50px;
+      background: linear-gradient(135deg,#ff6600,#ff3a00);
+      border-radius: 12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:#111;
+      box-shadow: 0 8px 22px rgba(255,102,0,0.16);
+    }
+
+    h1.brand-title {
+      font-size: 18px;
+      letter-spacing: 0.6px;
+      color: #fff;
+    }
+
+    h2.title {
+      color: #ff6600;
+      margin: 8px 0 4px;
+      font-size: 26px;
+    }
+
+    p.muted {
+      color: #bfbfbf;
+      font-size: 14px;
+      margin-bottom: 8px;
+      max-width: 360px;
+    }
+
+    /* ===== Forms ===== */
+    form {
+      width: 100%;
+      max-width: 360px;
+      display:flex;
+      flex-direction: column;
+      gap:12px;
+      margin-top: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #cfcfcf;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      background: #161616;
+      border: 1px solid rgba(255,255,255,0.04);
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      transition: box-shadow .18s ease, transform .12s ease;
+    }
+
+    input:focus {
+      outline: none;
+      box-shadow: 0 8px 28px rgba(255,102,0,0.12);
+      transform: translateY(-2px);
+    }
+
+    .primary {
+      background: linear-gradient(90deg,#ff6600,#ff3a00);
+      border: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: #111;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 15px;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .primary:active { transform: translateY(0); }
+
+    .ghost {
+      background: transparent;
+      border: 2px solid rgba(255,255,255,0.9);
+      padding: 10px 22px;
+      border-radius: 12px;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .muted-inline {
+      color:#aaa;
+      font-size:13px;
+    }
+
+    /* ===== Decorative side panel (orange gradient) ===== */
+    .side {
+      background: linear-gradient(135deg,#ff6600 0%, #ff3a00 100%);
+      border-radius: 12px;
+      color: #fff;
+      box-shadow: 0 8px 30px rgba(255,102,0,0.12);
+    }
+
+    .side h3 { font-size: 20px; margin-bottom: 8px; }
+
+    .side p {
+      font-size: 14px;
+      margin-bottom: 16px;
+      max-width: 320px;
+    }
+
+    /* ===== small links (UPDATED ORANGE) ===== */
+    .link-btn {
+      background: none;
+      border: none;
+      color: #ff6600;  /* ORANGE FIX */
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+
+    .link-btn:hover {
+      color: #ff3a00;
+      text-decoration: underline;
+    }
+
+    .link-btn:focus {
+      outline: none;
+      box-shadow: 0 0 10px rgba(255,102,0,0.6);
+    }
+
+    /* subtle entrance animation for inputs/buttons */
+    @keyframes liftIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    form > * { animation: liftIn .45s ease both; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 880px) {
+      .panel .content, .panel .side { width: 100%; }
+      .panel { padding: 28px; flex-direction: column; gap: 16px; }
+      .face .panel { padding: 28px; }
+      .scene { height: auto; }
+      .card { min-height: 420px; }
+    }
+
+    @media (max-width: 480px) {
+      .scene { perspective: 800px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="scene" aria-live="polite">
+      <div class="card" id="authCard" aria-atomic="true">
+
+        <!-- FRONT (LOGIN) -->
+        <div class="face front" role="region" aria-label="Login form - front">
+          <div class="panel">
+            <div class="content" style="padding-right:32px;">
+              <div class="brand" aria-hidden="true">
+                <div class="logo">C</div>
+                <div>
+                  <div class="brand-title">CodeBuddy.ai</div>
+                  <div style="font-size:12px; color:#bfbfbf; margin-top:4px;">Secure access</div>
+                </div>
+              </div>
+
+              <h2 class="title">Welcome Back</h2>
+              <p class="muted">Sign in to continue to your account.</p>
+
+              <form method="POST" action="/login">
+                <div>
+                  <label for="loginEmail">Email</label>
+                  <input name="email" id="loginEmail" type="email" placeholder="you@domain.com" required />
+                </div>
+
+                <div>
+                  <label for="loginPass">Password</label>
+                  <input name="password" id="loginPass" type="password" placeholder="Enter password" required />
+                </div>
+
+                <button class="primary" type="submit">Login</button>
+
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <label style="display:flex; align-items:center; gap:8px; font-size:13px;">
+                    <input type="checkbox" style="accent-color:#ff6600;" /> Remember
+                  </label>
+
+                  <!-- SIMPLE FORGOT PASSWORD LINK -->
+                  <button type="button" class="link-btn" onclick="window.location.href='/forgot'">
+                    Forgot?
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <aside class="side" aria-hidden="true">
+              <h3>New here?</h3>
+              <p>Create an account quickly and join the community — secure and simple.</p>
+              <button class="ghost" id="toSignupBtn" aria-controls="authCard">Create Account</button>
+            </aside>
+          </div>
+        </div>
+
+        <!-- BACK (SIGNUP) -->
+        <div class="face back" role="region" aria-label="Sign up form - back">
+          <div class="panel">
+            <div class="content" style="padding-right:32px;">
+              <div class="brand" aria-hidden="true">
+                <div class="logo">C</div>
+                <div>
+                  <div class="brand-title">CodeBuddy.ai</div>
+                  <div style="font-size:12px; color:#bfbfbf; margin-top:4px;">Create account</div>
+                </div>
+              </div>
+
+              <h2 class="title">Join Us</h2>
+              <p class="muted">Sign up to get access to all features.</p>
+
+              <form method="POST" action="/signup">
+                <div>
+                  <label for="signupName">Username</label>
+                  <input name="username" id="signupName" type="text" placeholder="Enter username" required />
+                </div>
+
+                <div>
+                  <label for="signupEmail">Email</label>
+                  <input name="email" id="signupEmail" type="email" placeholder="Enter email" required />
+                </div>
+
+                <div>
+                  <label for="signupPass">Password</label>
+                  <input name="password" id="signupPass" type="password" placeholder="Create password" required />
+                </div>
+
+                <button class="primary" type="submit">Sign Up</button>
+
+                <p class="muted-inline" style="margin-top:6px;">
+                  Already a member?
+                  <button type="button" class="link-btn" id="toSigninInline">Sign in</button>
+                </p>
+              </form>
+            </div>
+
+            <aside class="side" aria-hidden="true">
+              <h3>Welcome back!</h3>
+              <p>If you already have an account, just sign in — we'll take you there.</p>
+              <button class="ghost" id="toSigninBtn">Sign In</button>
+            </aside>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const card = document.getElementById('authCard');
+    const toSignupBtn = document.getElementById('toSignupBtn');
+    const toSigninBtn = document.getElementById('toSigninBtn');
+    const toSigninInline = document.getElementById('toSigninInline');
+
+    // Flip to signup
+    function flipToSignup() {
+      if (!card.classList.contains('is-flipped')) {
+        card.classList.add('is-flipped');
+        setTimeout(() => document.getElementById('signupName').focus(), 550);
+      }
+    }
+
+    // Flip to signin
+    function flipToSignin() {
+      if (card.classList.contains('is-flipped')) {
+        card.classList.remove('is-flipped');
+        setTimeout(() => document.getElementById('loginEmail').focus(), 550);
+      }
+    }
+
+    toSignupBtn.addEventListener('click', flipToSignup);
+    toSigninBtn.addEventListener('click', flipToSignin);
+    toSigninInline.addEventListener('click', flipToSignin);
+
+    // Initialize focus
+    document.getElementById('loginEmail').focus();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeBuddy | Learn, Build, Grow</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+      scroll-behavior:smooth;
+    }
+
+    body{
+      background:#0d0d0d;
+      color:#fff;
+      overflow-x:hidden;
+    }
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:20px 80px;
+      background:rgba(0,0,0,0.8);
+      position:fixed;
+      width:100%;
+      top:0;
+      z-index:1000;
+      backdrop-filter:blur(10px);
+    }
+
+    header .logo{
+      font-size:1.8rem;
+      font-weight:700;
+      color:#ff6600;
+      letter-spacing:2px;
+    }
+
+    nav ul{
+      display:flex;
+      list-style:none;
+      gap:30px;
+    }
+
+    nav ul li a{
+      text-decoration:none;
+      color:#fff;
+      font-weight:500;
+      transition:0.3s;
+    }
+
+    nav ul li a:hover{
+      color:#ff6600;
+    }
+
+    .hero{
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 100px;
+      padding-top:80px;
+    }
+
+    .hero-text{
+      max-width:600px;
+      animation:fadeInLeft 1s ease forwards;
+    }
+
+    .hero-text h1{
+      font-size:3.5rem;
+      color:#ff6600;
+      margin-bottom:20px;
+    }
+
+    .hero-text p{
+      font-size:1.1rem;
+      line-height:1.6;
+      color:#ccc;
+      margin-bottom:30px;
+    }
+
+    .hero-text .btn{
+      background:#ff6600;
+      color:#fff;
+      border:none;
+      padding:14px 30px;
+      border-radius:30px;
+      font-size:1rem;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .hero-text .btn:hover{
+      background:#fff;
+      color:#ff6600;
+      transform:scale(1.05);
+    }
+
+    .hero-image{
+      width:450px;
+      height:450px;
+      border-radius:50%;
+      background:radial-gradient(circle at center,#ff6600 0%,#000 80%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      animation:float 3s ease-in-out infinite;
+    }
+
+    .hero-image img{
+      width:80%;
+      animation:fadeIn 1.5s ease;
+      filter:drop-shadow(0 0 20px #ff6600);
+    }
+
+    section{
+      padding:100px 80px;
+      text-align:center;
+    }
+
+    section h2{
+      font-size:2.5rem;
+      color:#ff6600;
+      margin-bottom:40px;
+    }
+
+    .features{
+      display:flex;
+      justify-content:space-around;
+      flex-wrap:wrap;
+      gap:40px;
+    }
+
+    .feature-box{
+      background:#1a1a1a;
+      padding:30px;
+      border-radius:15px;
+      width:300px;
+      transition:0.3s;
+      box-shadow:0 0 10px rgba(255,102,0,0.2);
+    }
+
+    .feature-box:hover{
+      transform:translateY(-10px);
+      box-shadow:0 0 20px rgba(255,102,0,0.4);
+    }
+
+    .feature-box h3{
+      color:#fff;
+      margin-bottom:15px;
+    }
+
+    .feature-box p{
+      color:#ccc;
+      font-size:0.95rem;
+      line-height:1.6;
+    }
+
+    .contact-box{
+      max-width:600px;
+      margin:auto;
+      background:#1a1a1a;
+      padding:40px;
+      border-radius:15px;
+      box-shadow:0 0 15px rgba(255,102,0,0.25);
+    }
+
+    .contact-box p{
+      color:#ccc;
+      font-size:1rem;
+      line-height:1.6;
+      margin-bottom:15px;
+    }
+
+    footer{
+      background:#111;
+      text-align:center;
+      padding:40px;
+      font-size:0.9rem;
+      color:#777;
+    }
+
+    footer span{
+      color:#ff6600;
+    }
+
+    @keyframes float{
+      0%,100%{transform:translateY(0);}
+      50%{transform:translateY(-20px);}
+    }
+
+    @keyframes fadeInLeft{
+      0%{opacity:0;transform:translateX(-50px);}
+      100%{opacity:1;transform:translateX(0);}
+    }
+
+    @keyframes fadeIn{
+      0%{opacity:0;transform:scale(0.9);}
+      100%{opacity:1;transform:scale(1);}
+    }
+
+    @media(max-width:900px){
+      header{padding:20px 40px;}
+      .hero{
+        flex-direction:column;
+        text-align:center;
+        padding:120px 20px;
+      }
+      .hero-image{margin-top:40px;}
+      .features{flex-direction:column;align-items:center;}
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">CodeBuddy</div>
+    <nav>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="hero-text">
+      <h1>Code. Learn. Grow with <span style="color:#fff;">CodeBuddy</span>.</h1>
+      <p>Your one-stop platform to enhance coding skills, build amazing projects, and connect with passionate developers.</p>
+
+      <a href="/login_page">
+        <button class="btn">Get Started</button>
+      </a>
+    </div>
+
+    <div class="hero-image">
+      <img src="https://cdn-icons-png.flaticon.com/512/2721/2721298.png" alt="Coding illustration">
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>Why Choose CodeBuddy?</h2>
+    <div class="features">
+      <div class="feature-box">
+        <h3>Interactive Learning</h3>
+        <p>Experience hands-on coding with interactive challenges and real-time feedback.</p>
+      </div>
+
+      <div class="feature-box">
+        <h3>Project-Based</h3>
+        <p>Build real-world projects to strengthen your portfolio.</p>
+      </div>
+
+      <div class="feature-box">
+        <h3>Community Support</h3>
+        <p>Join a global coding community and grow together.</p>
+      </div>
+    </div>
+  </section
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <div class="contact-box">
+      <p><b>Email:</b> support@codebuddy.ai</p>
+      <p><b>Phone:</b> +91 12345 12345</p>
+      <p><b>Location:</b> India</p>
+      <p>For any queries, feedback, or support please contact us anytime.</p>
+    </div>
+  </section>
+  <footer>
+    © 2026 <span>CodeBuddy</span>. All Rights Reserved.
+  </footer>
+</body>
+</html>
