@@ -77,7 +77,7 @@ ollama serve
 Run the Flask application:
 
 ```bash
-python app.py
+python server.py
 ```
 
 Open your browser and visit:
